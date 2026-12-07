@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CMD.EXE // X-PPLG CLI LAB RETRO RPG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=VT323&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/modals.css">
+  <link rel="stylesheet" href="css/controls.css">
+</head>
+
+<body>
+  <div class="crt-overlay"></div>
+
+  <!-- TOP HUD -->
+  <div id="hud-bar">
+    <div class="hud-group">
+      <span class="hud-badge cyan" id="hud-player">SISWA: -</span>
+      <span class="hud-badge">ZONA <span id="hud-stage">1/4</span></span>
+      <span class="hud-badge cyan" id="hud-diff">TRAINEE (1.0x)</span>
+      <span class="hud-badge amber">SKOR: <span id="hud-score">0</span></span>
+      <span class="hud-badge" id="hud-timer-box">WAKTU: <span id="hud-timer">INF</span></span>
+      <span class="hud-badge danger" id="hud-err-box">SALAH: <span id="hud-err">0/∞</span></span>
+    </div>
+    <div class="hud-group">
+      <button class="px-btn amber" onclick="openLeaderboardModal()">PERINGKAT</button>
+      <button class="px-btn cyan" onclick="openGuideModal()">[?] PANDUAN</button>
+      <button class="px-btn" id="btn-analog-toggle" onclick="toggleAnalog()">KONTROL: OTOMATIS</button>
+      <button class="px-btn" id="btn-bgm" onclick="toggleBGM()">MUSIK: NYALA</button>
+      <button class="px-btn" id="btn-sfx" onclick="toggleSFX()">SUARA: NYALA</button>
+      <button class="px-btn amber" onclick="openPauseMenu()">JEDA [ESC]</button>
+    </div>
+  </div>
+
+  <!-- MAIN GAME AREA -->
+  <div id="game-container">
+    <div id="mission-banner">Memuat Sistem Operasi Laboratorium PPLG SMK Negeri 2 Surakarta...</div>
+    <canvas id="gameCanvas" width="800" height="512"></canvas>
+
+    <div id="keybind-strip">
+      <span><kbd>WASD</kbd> / <kbd>Panah</kbd> Gerak</span>
+      <span><kbd>F</kbd> / <kbd>Space</kbd> Interaksi Objek &amp; NPC</span>
+      <span><kbd>TAB</kbd> Autocomplete CLI</span>
+      <span><kbd>ESC</kbd> Menu &amp; Kamus CMD</span>
+    </div>
+
+    <div id="touch-controls">
+      <div id="joystick-zone">
+        <div id="joystick-knob"></div>
+      </div>
+      <button id="interact-touch-btn" onclick="triggerInteract()">
+        <span>[F]</span>
+        <span>INTERAKSI</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- BOOT / LOGIN / DIFFICULTY MODAL -->
+  <div id="modal-boot" class="modal-backdrop open">
+    <div class="pixel-window">
+      <div class="win-header">
+        <span>MASUK PRAKTIKUM // LAB CLI X PPLG</span>
+        <span>SKOR TERTINGGI: <span id="boot-highscore">0</span></span>
+      </div>
+      <div class="win-body">
+        <div class="boot-hero">
+          <img src="assets/img/logo_cmd_lab.png" alt="Logo Lab CMD" class="boot-logo-img pixelated">
+          <div>
+            <div class="boot-hero-title">&gt; SETUP &amp; PENGELOLAAN RUANG KERJA PROYEK VIA CLI</div>
+            <div class="boot-hero-sub">
+              Media Interaktif Dasar-Dasar PPLG Kelas X (Fase E) • SMK Negeri 2 Surakarta<br>
+              Praktik Eksplorasi DOS / Windows Command Prompt (<code>cmd.exe</code>), <code>PROMPT</code> &amp; Skrip <code>.BAT</code>
+            </div>
+          </div>
+        </div>
+
+        <div class="bios-box">
+          <label style="font-size:12px; color:var(--cyan); font-weight:700;">Masukkan Nama Lengkap &amp; Kelas
+            (Nilai otomatis tersimpan ke Papan Peringkat):</label>
+          <div class="form-row">
+            <input type="text" id="input-player-name" class="px-input" maxlength="28"
+              placeholder="Contoh: Yusharyahya Al-Ghifari">
+            <input type="text" id="input-player-class" class="px-input" maxlength="16" placeholder="Kelas: X PPLG 1">
+          </div>
+          <div id="boot-name-error" style="color:var(--danger); font-size:12px; margin-top:5px; display:none;">* Harap
+            isi nama lengkap terlebih dahulu sebelum memulai sesi!</div>
+          <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="px-btn amber" onclick="openLeaderboardModal()">LIHAT PAPAN PERINGKAT</button>
+            <button class="px-btn cyan" onclick="openGuideModal()">PANDUAN &amp; KAMUS CMD</button>
+          </div>
+        </div>
+
+        <p style="font-weight:700; color:var(--amber); font-size:12.5px;">PILIH JALUR BELAJAR (SESUAI MODUL AJAR):</p>
+        <div class="diff-grid">
+          <div class="diff-card" onclick="startGame('easy')">
+            <div>
+              <div style="color:var(--phosphor); font-weight:700; font-size:13.5px;">JALUR A — TRAINEE (MUDAH)</div>
+              <p style="font-size:11.5px; margin-top:4px; line-height:1.4;">
+                • Waktu: <strong>Tanpa Batas</strong><br>
+                • Batas Salah: <strong>Tak Terbatas</strong><br>
+                • Petunjuk sintaks &amp; <code>HELP</code> lengkap<br>
+                • Pengali Skor: <strong>1.0x</strong>
+              </p>
+            </div>
+            <button class="px-btn" style="width:100%;">MULAI JALUR A (TRAINEE)</button>
+          </div>
+          <div class="diff-card norm" onclick="startGame('normal')">
+            <div>
+              <div style="color:var(--amber); font-weight:700; font-size:13.5px;">JALUR B — TECHNICIAN (REGULER)</div>
+              <p style="font-size:11.5px; margin-top:4px; line-height:1.4;">
+                • Waktu: <strong>150 detik / zona</strong><br>
+                • Batas Salah: <strong>Maks 8x</strong> (-20 poin)<br>
+                • Tanpa contoh sintaks; <code>HELP</code> ringkas<br>
+                • Pengali Skor: <strong>1.5x</strong>
+              </p>
+            </div>
+            <button class="px-btn amber" style="width:100%;">MULAI JALUR B (TECHNICIAN)</button>
+          </div>
+          <div class="diff-card hard" onclick="startGame('hard')">
+            <div>
+              <div style="color:var(--danger); font-weight:700; font-size:13.5px;">JALUR C — SYSADMIN (PENGAYAAN)</div>
+              <p style="font-size:11.5px; margin-top:4px; line-height:1.4;">
+                • Waktu: <strong>75 detik / zona</strong><br>
+                • Batas Salah: <strong>3x Salah = Ulang Zona</strong><br>
+                • Tanpa petunjuk, <code>HELP</code> mati, wajib <code>XCOPY</code><br>
+                • Pengali Skor: <strong>2.25x</strong>
+              </p>
+            </div>
+            <button class="px-btn danger" style="width:100%;">MULAI JALUR C (SYSADMIN)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WAJIB BACA MATERI MODAL (SEBELUM MASUK LAB) -->
+  <div id="modal-materi" class="modal-backdrop">
+    <div class="pixel-window cyan-theme">
+      <div class="win-header">
+        <span>MATERI PEMBEKALAN WAJIB // DASAR-DASAR DOS &amp; WINDOWS CMD</span>
+        <span id="materi-progress-badge">DIBACA: 1/4 TOPIK</span>
+      </div>
+      <div class="win-body">
+        <div class="feedback-box" style="margin-top:0; margin-bottom:10px; border-left-color:var(--cyan); background:#08161a;">
+          <strong style="color:var(--cyan);">SYARAT MASUK LAB:</strong> Baca dan klik seluruh <strong>4 topik materi</strong> di bawah ini, lalu centang konfirmasi kesiapan agar tombol mulai praktikum aktif.
+        </div>
+
+        <div class="materi-tabs">
+          <button type="button" class="materi-tab active read" id="mtab-0" onclick="switchMateriTab(0)">[✓] 1. Konsep DOS &amp; DIR</button>
+          <button type="button" class="materi-tab" id="mtab-1" onclick="switchMateriTab(1)">[ ] 2. Manajemen File &amp; RD</button>
+          <button type="button" class="materi-tab" id="mtab-2" onclick="switchMateriTab(2)">[ ] 3. Variabel PROMPT</button>
+          <button type="button" class="materi-tab" id="mtab-3" onclick="switchMateriTab(3)">[ ] 4. Batch .BAT &amp; K3LH</button>
+        </div>
+
+        <!-- TAB 1: KONSEP DOS & DIR -->
+        <div class="materi-panel active" id="mpanel-0">
+          <div class="bios-box" style="margin-top:0;">
+            <strong style="color:var(--amber);">1. Mengapa Programmer PPLG Memakai CLI (DOS / Windows CMD)?</strong>
+            <p style="margin-top:4px;">Berbeda dari <strong>GUI</strong> (ikon &amp; mouse seperti File Explorer), <strong>CLI (Command Line Interface)</strong> mengendalikan komputer lewat perintah teks. Di dunia kerja pengembang perangkat lunak, CLI dipakai untuk Git, Node/Python CLI, server Linux, dan otomasi skrip.</p>
+            <p style="margin-top:6px;"><strong>Cara membuka cepat di Windows:</strong> tekan <code>Win + R</code> &rarr; ketik <code>cmd</code> &rarr; tekan <code>Enter</code>.</p>
+          </div>
+          <table class="retro-table">
+            <thead>
+              <tr><th>Aspek</th><th>Penjelasan Ringkas</th><th>Contoh Nyata</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Perintah Internal</strong></td><td>Menyatu di dalam program <code>cmd.exe</code>, langsung jalan tanpa berkas tambahan.</td><td><code>DIR</code>, <code>CLS</code>, <code>CD</code>, <code>MD</code>, <code>COPY</code>, <code>TYPE</code>, <code>REN</code>, <code>DEL</code>, <code>RD</code></td></tr>
+              <tr><td><strong>Perintah Eksternal</strong></td><td>Berupa berkas program terpisah (<code>.exe</code> / <code>.com</code>) pada PATH sistem Windows.</td><td><code>TREE</code>, <code>XCOPY</code>, <code>CHKDSK</code></td></tr>
+              <tr><td><strong>Flag <code>DIR</code> Penting</strong></td><td>Mengatur tampilan daftar berkas sesuai kebutuhan inspeksi proyek.</td><td><code>DIR /W</code> (melebar), <code>DIR /B</code> (ringkas), <code>DIR /O:-S</code> (ukuran terbesar dulu)</td></tr>
+              <tr><td><strong>Wildcard <code>*</code> vs <code>?</code></strong></td><td><code>*</code> mewakili banyak karakter sekaligus; <code>?</code> mewakili <strong>tepat 1 karakter</strong>.</td><td><code>DIR modul?.js</code> cocok <code>modul1.js</code> &amp; <code>modul2.js</code> (tidak menjaring <code>modul10.js</code>)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TAB 2: MANAJEMEN DIREKTORI & FILE -->
+        <div class="materi-panel" id="mpanel-1">
+          <div class="bios-box" style="margin-top:0;">
+            <strong style="color:var(--amber);">2. Setup Workspace Proyek &amp; Aturan Emas <code>RD</code></strong>
+            <p style="margin-top:4px;">Di sandbox aman <code>D:\Lab_DOS_KelompokX</code>, semua folder dan berkas proyek dikelola murni lewat teks:</p>
+            <ul style="margin-left:18px; margin-top:6px; font-size:12.5px;">
+              <li><code>MD &lt;nama&gt;</code>: membuat folder baru (misal <code>MD AplikasiKasir</code>).</li>
+              <li><code>CD &lt;folder&gt;</code> / <code>CD ..</code>: masuk ke folder atau naik 1 tingkat ke direktori induk (parent).</li>
+              <li><code>COPY NUL &lt;file&gt;</code> &amp; <code>ECHO teks &gt; file</code>: membuat berkas baru. Tanda <code>&gt;</code> menimpa isi lama, sedangkan <code>&gt;&gt;</code> menambah baris baru di akhir berkas.</li>
+              <li><code>TYPE &lt;file&gt;</code> &amp; <code>REN &lt;lama&gt; &lt;baru&gt;</code>: membaca isi berkas teks dan mengubah namanya.</li>
+              <li><code>COPY</code> vs <code>XCOPY /E</code>: <code>COPY</code> menyalin file, sedangkan <code>XCOPY ... /E</code> menyalin folder beserta seluruh subfoldernya.</li>
+              <li><strong>Aturan Keras <code>RD</code> (Remove Directory):</strong> <code>RD &lt;folder&gt;</code> <strong>hanya mau menghapus folder yang kosong total</strong>! Jika muncul pesan <em>"The directory is not empty"</em>, masuk dulu (<code>CD</code>) lalu hapus isinya (<code>DEL *.*</code>) sebelum <code>RD</code>, atau pakai <code>RD /S</code>.</li>
+            </ul>
+          </div>
+          <p style="font-size:12px; color:var(--cyan);"><strong>Wawasan Lintas OS (Windows CMD vs Linux Bash):</strong> <code>DIR = ls</code> | <code>CD = cd/pwd</code> | <code>MD = mkdir</code> | <code>TYPE = cat</code> | <code>COPY = cp</code> | <code>REN = mv</code> | <code>DEL = rm</code> | <code>CLS = clear</code>.</p>
+        </div>
+
+        <!-- TAB 3: VARIABEL PROMPT -->
+        <div class="materi-panel" id="mpanel-2">
+          <div class="bios-box" style="margin-top:0;">
+            <strong style="color:var(--amber);">3. Kustomisasi Tampilan Konsol dengan Perintah <code>PROMPT</code></strong>
+            <p style="margin-top:4px;">Perintah <code>PROMPT [kode]</code> mengatur format teks di depan kursor agar programmer lebih mudah mengenali folder kerja, tanggal, atau versi sistem:</p>
+          </div>
+          <table class="retro-table">
+            <thead>
+              <tr><th>Token Kode</th><th>Arti Variabel Lingkungan</th><th>Contoh Hasil</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>$P</code></td><td>Path direktori kerja aktif (<em>Current Path</em>)</td><td><code>D:\Lab_DOS_KelompokX</code></td></tr>
+              <tr><td><code>$G</code></td><td>Karakter lebih besar (<em>Greater-than</em>)</td><td><code>&gt;</code></td></tr>
+              <tr><td><code>$D</code> &amp; <code>$T</code></td><td>Tanggal sistem saat ini &amp; Waktu sistem</td><td><code>Fri 11/27/2026</code> / <code>13:45:00.00</code></td></tr>
+              <tr><td><code>$_</code></td><td>Pindah baris baru (<em>Newline / Enter</em>)</td><td>Memisahkan tanggal &amp; path ke 2 baris</td></tr>
+              <tr><td><code>$V</code> &amp; <code>$$</code></td><td>Nomor versi Windows &amp; Simbol dolar literal (<code>$</code>)</td><td><code>Microsoft Windows [Version ...]</code> / <code>$</code></td></tr>
+            </tbody>
+          </table>
+          <p style="font-size:12.5px;">Contoh: <code>PROMPT $D$_$P$G</code> menampilkan tanggal di baris atas, lalu <code>D:\Lab_DOS_KelompokX&gt;</code> di baris bawah.</p>
+        </div>
+
+        <!-- TAB 4: BATCH SCRIPT & K3LH 5R -->
+        <div class="materi-panel" id="mpanel-3">
+          <div class="bios-box" style="margin-top:0;">
+            <strong style="color:var(--amber);">4. Otomasi Tugas Berulang dengan Skrip Batch (<code>.BAT</code>)</strong>
+            <p style="margin-top:4px;">Sekumpulan perintah CMD dapat disimpan dalam satu berkas berekstensi <code>.BAT</code> agar cukup dijalankan sekali ketik:</p>
+          </div>
+          <div class="code-block">@ECHO OFF
+ECHO Menyiapkan workspace AplikasiKasir...
+COPY config.bak config.ini
+PAUSE
+EXIT</div>
+          <ul style="margin-left:18px; font-size:12.5px; line-height:1.55;">
+            <li><code>@ECHO OFF</code>: menyembunyikan pencetakan ulang baris perintah mentah agar log rapi.</li>
+            <li><code>ECHO</code>: mencetak teks informasi ke layar.</li>
+            <li><code>PAUSE</code>: menahan layar konsol supaya pesan hasil eksekusi sempat dibaca pengguna.</li>
+            <li><code>EXIT</code>: menutup eksekusi skrip secara aman.</li>
+            <li><strong>Keselamatan Kerja (K3LH &amp; 5R):</strong> Pastikan selalu berada di direktori <em>sandbox</em> sebelum menjalankan <code>DEL</code> / <code>RD</code>, dan jaga posisi duduk ergonomis saat mengetik <code>WASD</code> + <code>F</code>.</li>
+          </ul>
+        </div>
+
+        <label class="materi-confirm-box" for="chk-materi-ready">
+          <input type="checkbox" id="chk-materi-ready" onchange="updateMateriGate()">
+          <span>Saya sudah membaca seluruh 4 topik materi pembekalan dan siap praktik di sandbox dengan kontrol <code>WASD</code> / <code>Panah</code> serta tombol <code>F</code>.</span>
+        </label>
+
+        <div style="display:flex; justify-content:space-between; gap:10px; margin-top:12px; flex-wrap:wrap;">
+          <button type="button" class="px-btn amber" onclick="backToBootFromMateri()">&lt;&lt; KEMBALI KE LOGIN</button>
+          <button type="button" class="px-btn" id="btn-materi-start" onclick="confirmStartFromMateri()" disabled>MASUK KE LAB PRAKTIKUM (ZONA 1) &gt;&gt;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ZONE TUTORIAL POPUP -->
+  <div id="modal-zone-tut" class="modal-backdrop">
+    <div class="pixel-window cyan-theme">
+      <div class="win-header">
+        <span id="ztut-header">BRIEFING ZONA</span>
+        <span id="ztut-badge">ZONA 1/4</span>
+      </div>
+      <div class="win-body" id="ztut-body"></div>
+    </div>
+  </div>
+
+  <!-- INTERACTION MODAL -->
+  <div id="modal-interact" class="modal-backdrop">
+    <div class="pixel-window" id="interact-window">
+      <div class="win-header">
+        <span id="interact-title">TERMINAL</span>
+        <button class="px-btn danger" style="padding:2px 8px;" onclick="closeInteractModal()">TUTUP [ESC]</button>
+      </div>
+      <div class="win-body" id="interact-body"></div>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD MODAL -->
+  <div id="modal-leaderboard" class="modal-backdrop">
+    <div class="pixel-window amber-theme">
+      <div class="win-header">
+        <span>PAPAN PERINGKAT PRAKTIKUM</span>
+        <button class="px-btn danger" style="padding:2px 8px;" onclick="closeLeaderboardModal()">TUTUP [ESC]</button>
+      </div>
+      <div class="win-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <span id="lb-source-status" style="font-size:12px; color:var(--cyan);">Memuat peringkat...</span>
+          <button class="px-btn" onclick="refreshLeaderboard()">MUAT ULANG DATA</button>
+        </div>
+        <table class="retro-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nama Siswa</th>
+              <th>Kelas</th>
+              <th>Jalur</th>
+              <th>Skor</th>
+              <th>Nilai</th>
+              <th>Predikat</th>
+            </tr>
+          </thead>
+          <tbody id="lb-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- GUIDE & PAUSE CHEAT SHEET MODAL -->
+  <div id="modal-pause" class="modal-backdrop">
+    <div class="pixel-window cyan-theme">
+      <div class="win-header">
+        <span>PANDUAN PRAKTIK, MENU &amp; KAMUS PERINTAH CMD</span>
+        <button class="px-btn" style="padding:2px 8px;" onclick="closePauseMenu()">TUTUP</button>
+      </div>
+      <div class="win-body">
+        <div id="pause-actions" style="display:none; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <button class="px-btn" onclick="closePauseMenu()">LANJUTKAN PRAKTIK</button>
+          <button class="px-btn amber" onclick="restartCurrentStage()">ULANGI ZONA INI</button>
+          <button class="px-btn danger" onclick="returnToBoot()">KEMBALI KE LOGIN</button>
+        </div>
+
+        <div class="bios-box" style="margin-top:0;">
+          <h3 style="color:var(--amber); margin-bottom:6px;">PANDUAN KONTROL &amp; ATURAN SANDBOX DOS</h3>
+          <ul style="margin-left:18px; font-size:12.5px; line-height:1.6;">
+            <li><strong>Gerak &amp; Interaksi:</strong> Gunakan <code>WASD</code> / <code>Panah</code> / Joystick layar
+              sentuh untuk berjalan ke objek atau <strong>NPC Kak Raka</strong>, lalu tekan <code>F</code> /
+              <code>Space</code> / <code>Enter</code> untuk berinteraksi.
+            </li>
+            <li><strong>Terminal CMD Otentik:</strong> Tekan <code>Panah Atas/Bawah</code> untuk riwayat perintah,
+              <code>Tab</code> untuk autocomplete nama file/folder/perintah, serta wildcard <code>*</code> /
+              <code>?</code> pada <code>DEL</code> atau <code>DIR</code>.
+            </li>
+            <li><strong>Aturan Hapus Folder DOS:</strong> Perintah <code>RD &lt;folder&gt;</code> hanya bisa menghapus
+              folder yang <strong>benar-benar kosong</strong>. Kosongkan isi folder dulu (<code>DEL *.*</code>) atau
+              gunakan <code>RD /S</code> saat pembersihan darurat!</li>
+          </ul>
+        </div>
+
+        <h3 style="color:var(--cyan); border-bottom:1px solid var(--cyan); padding-bottom:4px; margin-top:12px;">KAMUS
+          PERINTAH WINDOWS CMD &amp; PADANAN LINUX BASH</h3>
+        <table class="retro-table">
+          <thead>
+            <tr>
+              <th>Perintah CMD</th>
+              <th>Padanan Linux</th>
+              <th>Fungsi &amp; Parameter</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>CLS</code></td>
+              <td><code>clear</code></td>
+              <td>Membersihkan layar konsol.</td>
+            </tr>
+            <tr>
+              <td><code>VER</code> / <code>VOL</code></td>
+              <td><code>uname</code></td>
+              <td>Versi OS Windows / label &amp; serial volume disk.</td>
+            </tr>
+            <tr>
+              <td><code>DATE /T</code> &amp; <code>TIME /T</code></td>
+              <td><code>date</code></td>
+              <td>Menampilkan tanggal atau waktu sistem tanpa prompt ubah.</td>
+            </tr>
+            <tr>
+              <td><code>DIR [opsi]</code></td>
+              <td><code>ls</code></td>
+              <td>Daftar isi direktori. <code>/W</code> (lebar), <code>/P</code> (per halaman), <code>/S</code>
+                (subdirektori), <code>/B</code> (ringkas), <code>/O:-S</code> (ukuran terbesar). Wildcard:
+                <code>*</code> &amp; <code>?</code>.
+              </td>
+            </tr>
+            <tr>
+              <td><code>MD</code> / <code>MKDIR</code></td>
+              <td><code>mkdir</code></td>
+              <td>Membuat folder baru.</td>
+            </tr>
+            <tr>
+              <td><code>CD [folder]</code> / <code>CD ..</code></td>
+              <td><code>cd</code> / <code>pwd</code></td>
+              <td>Pindah folder atau naik satu tingkat.</td>
+            </tr>
+            <tr>
+              <td><code>TREE [/F]</code></td>
+              <td><code>tree</code></td>
+              <td>Menampilkan struktur pohon direktori (<code>/F</code> menampilkan daftar file).</td>
+            </tr>
+            <tr>
+              <td><code>TYPE [file]</code></td>
+              <td><code>cat</code></td>
+              <td>Menampilkan isi berkas teks.</td>
+            </tr>
+            <tr>
+              <td><code>COPY</code> / <code>XCOPY</code> / <code>REN</code> / <code>DEL</code></td>
+              <td><code>cp</code> / <code>cp -r</code> / <code>mv</code> / <code>rm</code></td>
+              <td>Menyalin file, menyalin folder (<code>XCOPY /E</code>), mengubah nama, atau menghapus file.</td>
+            </tr>
+            <tr>
+              <td><code>RD [folder]</code> / <code>RD /S</code></td>
+              <td><code>rmdir</code> / <code>rm -rf</code></td>
+              <td>Menghapus folder kosong; <code>/S</code> menghapus folder beserta isinya.</td>
+            </tr>
+            <tr>
+              <td><code>PROMPT [kode]</code></td>
+              <td><code>PS1</code></td>
+              <td><code>$P</code> (path), <code>$G</code> (&gt;), <code>$D</code> (tanggal), <code>$T</code> (waktu),
+                <code>$_</code> (baris baru), <code>$V</code> (versi), <code>$$</code> ($).
+              </td>
+            </tr>
+            <tr>
+              <td><code>@ECHO OFF</code>, <code>ECHO</code>, <code>PAUSE</code>, <code>EXIT</code></td>
+              <td><code>#!/bin/sh</code></td>
+              <td>Struktur Batch (<code>.BAT</code>): sembunyikan echo, cetak pesan / redirection (<code>&gt;</code>), jeda, dan keluar.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- EVALUASI AKHIR MODAL (10 SOAL SUMATIF SEBELUM RAPOR) -->
+  <div id="modal-eval" class="modal-backdrop">
+    <div class="pixel-window cyan-theme">
+      <div class="win-header">
+        <span>EVALUASI AKHIR // X-PPLG CLI LAB</span>
+        <span id="eval-progress-badge">SOAL 1/10</span>
+      </div>
+      <div class="win-body" id="eval-body"></div>
+    </div>
+  </div>
+
+  <!-- FINAL REPORT MODAL -->
+  <div id="modal-report" class="modal-backdrop">
+    <div class="pixel-window amber-theme">
+      <div class="win-header">
+        <span>RAPOR EVALUASI AKHIR // X-PPLG CLI LAB</span>
+        <span>STATUS: SELESAI</span>
+      </div>
+      <div class="win-body" id="report-body"></div>
+    </div>
+  </div>
+
+  <!-- RETRO CRT ALERT MODAL (PENGGANTI BROWSER ALERT) -->
+  <div id="modal-alert" class="modal-backdrop">
+    <div class="pixel-window danger-theme" id="alert-window">
+      <div class="win-header">
+        <span id="alert-title">PEMBERITAHUAN SISTEM</span>
+        <span id="alert-tag">PERINGATAN</span>
+      </div>
+      <div class="win-body">
+        <div class="feedback-box err" id="alert-message-box" style="margin-top:0;"></div>
+        <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+          <button type="button" class="px-btn danger" id="alert-confirm-btn" onclick="closeRetroAlert()">OKE [ENTER]</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODULAR SCRIPTS (URUTAN DEPENDENSI, KOMPATIBEL FILE:// & HTTP) -->
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/leaderboard.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/cli.js"></script>
+  <script src="js/stages.js"></script>
+  <script src="js/main.js"></script>
+</body>
+
+</html>
