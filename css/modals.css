@@ -38,6 +38,14 @@
   max-width: 520px;
 }
 
+#modal-leaderboard {
+  z-index: 65;
+}
+
+#modal-pause {
+  z-index: 70;
+}
+
 #modal-alert {
   z-index: 80;
 }
