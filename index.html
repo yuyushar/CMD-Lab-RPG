@@ -183,10 +183,11 @@
             <strong style="color:var(--amber);">2. Setup Workspace Proyek &amp; Aturan Emas <code>RD</code></strong>
             <p style="margin-top:4px;">Di sandbox aman <code>D:\Lab_DOS_KelompokX</code>, semua folder dan berkas proyek dikelola murni lewat teks:</p>
             <ul style="margin-left:18px; margin-top:6px; font-size:12.5px;">
-              <li><code>MD &lt;nama&gt;</code>: membuat folder baru (misal <code>MD AplikasiKasir</code>).</li>
-              <li><code>CD &lt;folder&gt;</code> / <code>CD ..</code>: masuk ke folder atau naik 1 tingkat ke direktori induk (parent).</li>
-              <li><code>COPY NUL &lt;file&gt;</code> &amp; <code>ECHO teks &gt; file</code>: membuat berkas baru. Tanda <code>&gt;</code> menimpa isi lama, sedangkan <code>&gt;&gt;</code> menambah baris baru di akhir berkas.</li>
-              <li><code>TYPE &lt;file&gt;</code> &amp; <code>REN &lt;lama&gt; &lt;baru&gt;</code>: membaca isi berkas teks dan mengubah namanya.</li>
+              <li><code>MD &lt;nama&gt;</code>: membuat folder baru (bisa sekaligus: <code>MD src config docs</code>).</li>
+              <li><code>CD &lt;folder&gt;</code> / <code>CD ..</code>: masuk ke folder atau naik 1 tingkat ke direktori induk.</li>
+              <li><code>COPY NUL &lt;file&gt;</code>: membuat berkas kosong baru; <code>COPY CON &lt;file&gt;</code>: menulis isi berkas langsung dari konsol (akhiri <code>Ctrl+Z</code> lalu <code>Enter</code>).</li>
+              <li><code>ECHO teks &gt; file</code>: menulis teks ke berkas (<code>&gt;</code> menimpa isi lama, <code>&gt;&gt;</code> menambah baris di akhir).</li>
+              <li><code>TYPE &lt;file&gt;</code>, <code>REN &lt;lama&gt; &lt;baru&gt;</code>, <code>TREE /F</code>: membaca isi file, mengganti nama file, dan melihat pohon folder beserta file.</li>
               <li><code>COPY</code> vs <code>XCOPY /E</code>: <code>COPY</code> menyalin file, sedangkan <code>XCOPY ... /E</code> menyalin folder beserta seluruh subfoldernya.</li>
               <li><strong>Aturan Keras <code>RD</code> (Remove Directory):</strong> <code>RD &lt;folder&gt;</code> <strong>hanya mau menghapus folder yang kosong total</strong>! Jika muncul pesan <em>"The directory is not empty"</em>, masuk dulu (<code>CD</code>) lalu hapus isinya (<code>DEL *.*</code>) sebelum <code>RD</code>, atau pakai <code>RD /S</code>.</li>
             </ul>
@@ -228,9 +229,9 @@ PAUSE
 EXIT</div>
           <ul style="margin-left:18px; font-size:12.5px; line-height:1.55;">
             <li><code>@ECHO OFF</code>: menyembunyikan pencetakan ulang baris perintah mentah agar log rapi.</li>
-            <li><code>ECHO</code>: mencetak teks informasi ke layar.</li>
+            <li><code>ECHO</code>: mencetak teks informasi ke layar; <code>MD</code> / <code>COPY</code>: menjalankan aksi otomatis.</li>
             <li><code>PAUSE</code>: menahan layar konsol supaya pesan hasil eksekusi sempat dibaca pengguna.</li>
-            <li><code>EXIT</code>: menutup eksekusi skrip secara aman.</li>
+            <li><code>EXIT</code>: menutup eksekusi skrip secara aman. Untuk menjalankan, cukup ketik nama berkasnya (mis. <code>setup_proyek.bat</code>).</li>
             <li><strong>Keselamatan Kerja (K3LH &amp; 5R):</strong> Pastikan selalu berada di direktori <em>sandbox</em> sebelum menjalankan <code>DEL</code> / <code>RD</code>, dan jaga posisi duduk ergonomis saat mengetik <code>WASD</code> + <code>F</code>.</li>
           </ul>
         </div>
@@ -331,9 +332,10 @@ EXIT</div>
           </ul>
         </div>
 
-        <h3 style="color:var(--cyan); border-bottom:1px solid var(--cyan); padding-bottom:4px; margin-top:12px;">KAMUS
-          PERINTAH WINDOWS CMD &amp; PADANAN LINUX BASH</h3>
-        <table class="retro-table">
+        <div id="pause-kamus-wrap">
+          <h3 style="color:var(--cyan); border-bottom:1px solid var(--cyan); padding-bottom:4px; margin-top:12px;">KAMUS
+            PERINTAH WINDOWS CMD &amp; PADANAN LINUX BASH</h3>
+          <table class="retro-table">
           <thead>
             <tr>
               <th>Perintah CMD</th>
@@ -409,6 +411,10 @@ EXIT</div>
             </tr>
           </tbody>
         </table>
+        </div>
+        <div id="pause-sysadmin-lock" class="feedback-box err" style="display:none; margin-top:10px;">
+          <strong>[MODE SYSADMIN AKTIF]:</strong> Kamus Perintah CMD disembunyikan selama sesi berlangsung. Andalkan penguasaan sintaks mandiri!
+        </div>
       </div>
     </div>
   </div>

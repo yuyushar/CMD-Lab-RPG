@@ -1,11 +1,20 @@
 /* ============================================================================
    MAIN ENTRY: GUIDE/PAUSE, KEYBOARD ([F] INTERACT), CLICK & TOUCH JOYSTICK
    ============================================================================ */
+function syncPauseKamusVisibility() {
+  const hideKamus = STATE.started && STATE.difficulty === 'hard';
+  const wrap = document.getElementById('pause-kamus-wrap');
+  const lockMsg = document.getElementById('pause-sysadmin-lock');
+  if (wrap) wrap.style.display = hideKamus ? 'none' : '';
+  if (lockMsg) lockMsg.style.display = hideKamus ? 'block' : 'none';
+}
+
 function openGuideModal() {
   AudioEngine.unlockAndStartBGM();
   AudioEngine.blip();
   if (STATE.started) STATE.paused = true;
   document.getElementById('pause-actions').style.display = STATE.started ? 'flex' : 'none';
+  syncPauseKamusVisibility();
   document.getElementById('modal-pause').classList.add('open');
 }
 
@@ -14,6 +23,7 @@ function openPauseMenu() {
   STATE.paused = true;
   AudioEngine.blip();
   document.getElementById('pause-actions').style.display = 'flex';
+  syncPauseKamusVisibility();
   document.getElementById('modal-pause').classList.add('open');
 }
 

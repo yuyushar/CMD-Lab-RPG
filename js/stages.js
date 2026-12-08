@@ -587,8 +587,8 @@ function getStage2ChecklistHTML() {
     : `Hapus berkas <code>${sc.tempFile}</code>, kosongkan seluruh isi folder <code>${sc.dirtyDir}</code> tanpa sisa, lalu hapus direktori <code>${sc.dirtyDir}</code> memakai <code>RD</code>.`;
 
   const enrichInstruction = isSysadmin
-    ? `<strong>[WAJIB SYSADMIN]:</strong> Backup <code>${sc.folderNew}</code> memakai <code>XCOPY ${sc.folderNew} Backup_App /E</code> ATAU ekspor pohon direktori (<code>TREE /F &gt; laporan.txt</code>).`
-    : `<span style="color:var(--cyan);">[BONUS PENGAYAAN +100]:</span> Coba <code>XCOPY ${sc.folderNew} Backup_App /E</code> atau <code>TREE /F &gt; laporan.txt</code>.`;
+    ? `<strong>[WAJIB SYSADMIN]:</strong> Salin <code>${sc.folderNew}</code> ke folder backup baru (mis. <code>XCOPY ${sc.folderNew} &lt;nama_backup&gt; /E</code>) ATAU ekspor pohon direktori (<code>TREE /F &gt; laporan.txt</code>).`
+    : `<span style="color:var(--cyan);">[BONUS PENGAYAAN +100]:</span> Coba <code>XCOPY ${sc.folderNew} &lt;nama_backup&gt; /E</code> atau <code>TREE /F &gt; laporan.txt</code>.`;
 
   return `
     <div style="display:flex; justify-content:space-between; font-size:11.5px; color:var(--cyan); margin-top:4px;">
@@ -1039,8 +1039,11 @@ function showFinalReport() {
   AudioEngine.ok();
 
   const diffObj = DIFFICULTIES[STATE.difficulty];
-  const maxRef = Math.round(1700 * diffObj.mult);
-  const rawPct = Math.min(100, Math.max(0, Math.round((STATE.score / maxRef) * 100)));
+  const maxRef = Math.round(2350 * diffObj.mult);
+  let rawPct = Math.min(100, Math.max(0, Math.round((STATE.score / maxRef) * 100)));
+  if (STATE.mistakes.length > 0 && rawPct >= 100) {
+    rawPct = Math.max(0, 100 - STATE.mistakes.length * 3);
+  }
   let grade = 'D';
   if (rawPct >= 92) grade = 'S';
   else if (rawPct >= 80) grade = 'A';

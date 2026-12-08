@@ -254,24 +254,29 @@
   gap: 8px;
   background: #040705;
   border: 2px solid var(--phosphor);
-  padding: 7px 10px;
+  padding: 6px 9px;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .cli-prompt-label {
   color: var(--phosphor);
   font-weight: 700;
-  font-size: 13px;
+  font-size: 12.5px;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 #cli-input {
   flex: 1;
+  min-width: 0;
+  width: 100%;
   background: transparent;
   border: none;
   outline: none;
   color: #ffffff;
   font-family: var(--font-body);
-  font-size: 13.5px;
+  font-size: 13px;
   user-select: text;
   -webkit-user-select: text;
 }
@@ -363,11 +368,31 @@
 .preview-box {
   background: #040806;
   border: 2px solid var(--amber);
-  padding: 10px 12px;
+  padding: 8px 10px;
   margin: 8px 0;
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 12.5px;
   color: var(--amber);
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.preview-box pre,
+.prompt-target-scroll {
+  white-space: pre;
+  overflow-x: auto;
+  max-width: 100%;
+  display: block;
+  font-family: var(--font-body);
+}
+
+.prompt-target-scroll {
+  background: #040806;
+  border: 1px solid #007d8f;
+  color: var(--cyan);
+  padding: 5px 8px;
+  margin-top: 5px;
+  font-size: 12px;
 }
 
 .feedback-box {

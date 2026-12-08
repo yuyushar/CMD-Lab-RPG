@@ -415,19 +415,19 @@ const STAGE2_SCENARIOS = [
 const STAGE3_POOL = [
   {
     title: 'STANDAR SANDBOX WINDOWS',
-    desc: 'Susun kode PROMPT agar menampilkan path sandbox aktif diikuti tanda lebih besar (&gt;): <code>D:\\Lab_DOS_KelompokX&gt;</code>',
+    desc: 'Susun kode PROMPT agar menampilkan path sandbox aktif diikuti tanda lebih besar (&gt;):<span class="prompt-target-scroll">D:\\Lab_DOS_KelompokX&gt;</span>',
     targetPreview: 'D:\\Lab_DOS_KelompokX>',
     hint: 'Gunakan $P untuk path aktif lalu $G untuk tanda >.'
   },
   {
     title: 'AUDIT TANGGAL & BARIS BARU',
-    desc: 'Tampilkan tanggal sistem di baris pertama, lalu baris baru berisi path aktif dan tanda kurung siku tutup <code>]</code>:<br><code>Fri 11/27/2026<br>D:\\Lab_DOS_KelompokX]</code>',
+    desc: 'Tampilkan tanggal sistem di baris pertama, lalu baris baru berisi path aktif dan tanda kurung siku tutup <code>]</code>:<span class="prompt-target-scroll">Fri 11/27/2026\nD:\\Lab_DOS_KelompokX]</span>',
     targetPreview: 'Fri 11/27/2026\nD:\\Lab_DOS_KelompokX]',
     hint: 'Gabungkan $D, baris baru $_, path $P, dan karakter ].'
   },
   {
     title: 'INFO VERSI OS & WAKTU',
-    desc: 'Susun prompt yang menampilkan Versi Windows, diikuti simbol dolar ($), lalu spasi, waktu, dan tanda panah (&gt;):<br><code>Microsoft Windows [Version 10.0.22631]$ 13:45:00.00&gt;</code>',
+    desc: 'Susun prompt yang menampilkan Versi Windows, diikuti simbol dolar ($), lalu spasi, waktu, dan tanda panah (&gt;):<span class="prompt-target-scroll">Microsoft Windows [Version 10.0.22631]$ 13:45:00.00&gt;</span>',
     targetPreview: 'Microsoft Windows [Version 10.0.22631]$ 13:45:00.00>',
     hint: 'Gunakan $V, $$, spasi, $T, dan $G.'
   }
